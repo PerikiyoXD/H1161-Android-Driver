@@ -12,6 +12,7 @@ class DeviceProfileTest {
             name = "Clip Studio Profile",
             pointerMode = CoordinateMapper.Mode.PROPORTIONAL,
             pointerSensitivity = 1.45f,
+            rotationDegrees = 180,
             touchStripMode = DeviceProfile.TouchStripMode.BRUSH_SIZE,
             penB1Action = DeviceProfile.ActionPreset.UNDO.id,
             penB2Action = DeviceProfile.ActionPreset.NATIVE_B2.id,
@@ -27,6 +28,7 @@ class DeviceProfileTest {
         assertEquals(original.name, parsed.name)
         assertEquals(original.pointerMode, parsed.pointerMode)
         assertEquals(original.pointerSensitivity, parsed.pointerSensitivity, 0.001f)
+        assertEquals(180, parsed.rotationDegrees)
         assertEquals(original.touchStripMode, parsed.touchStripMode)
         assertEquals(original.penB1Action, parsed.penB1Action)
         assertEquals(original.penB2Action, parsed.penB2Action)

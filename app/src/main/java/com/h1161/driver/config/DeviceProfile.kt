@@ -10,6 +10,7 @@ data class DeviceProfile(
     val name: String = "Default H1161",
     val pointerMode: CoordinateMapper.Mode = CoordinateMapper.Mode.ABSOLUTE,
     val pointerSensitivity: Float = 1.0f,
+    val rotationDegrees: Int = 0,
     val touchStripMode: TouchStripMode = TouchStripMode.VERTICAL_SCROLL,
     val penB1Action: String = ActionPreset.EYEDROPPER.id,
     val penB2Action: String = ActionPreset.PAN.id,
@@ -78,6 +79,7 @@ data class DeviceProfile(
         appendLine("  \"name\": \"${escapeJson(name)}\",")
         appendLine("  \"pointerMode\": \"${pointerMode.name}\",")
         appendLine("  \"pointerSensitivity\": $pointerSensitivity,")
+        appendLine("  \"rotationDegrees\": $rotationDegrees,")
         appendLine("  \"touchStripMode\": \"${touchStripMode.id}\",")
         appendLine("  \"penB1Action\": \"${escapeJson(penB1Action)}\",")
         appendLine("  \"penB2Action\": \"${escapeJson(penB2Action)}\",")
@@ -121,11 +123,18 @@ data class DeviceProfile(
                 return regex.find(json)?.groupValues?.get(1)?.toFloatOrNull() ?: default
             }
 
+            fun extractInt(key: String, default: Int): Int {
+                val regex = Regex("\"$key\"\\s*:\\s*(-?[0-9]+)")
+                return regex.find(json)?.groupValues?.get(1)?.toIntOrNull() ?: default
+            }
+
             val name = extractString("name", "Default H1161")
             val modeName = extractString("pointerMode", CoordinateMapper.Mode.ABSOLUTE.name)
             val mode = runCatching { CoordinateMapper.Mode.valueOf(modeName) }
                 .getOrDefault(CoordinateMapper.Mode.ABSOLUTE)
             val sensitivity = extractFloat("pointerSensitivity", 1.0f).coerceIn(0.25f, 3.0f)
+            val rawRot = extractInt("rotationDegrees", 0)
+            val rotation = if (rawRot in setOf(0, 90, 180, 270)) rawRot else 0
             val stripMode = TouchStripMode.fromId(extractString("touchStripMode", TouchStripMode.VERTICAL_SCROLL.id))
             val penB1 = extractString("penB1Action", ActionPreset.EYEDROPPER.id)
             val penB2 = extractString("penB2Action", ActionPreset.PAN.id)
@@ -141,6 +150,7 @@ data class DeviceProfile(
                 name = name,
                 pointerMode = mode,
                 pointerSensitivity = sensitivity,
+                rotationDegrees = rotation,
                 touchStripMode = stripMode,
                 penB1Action = penB1,
                 penB2Action = penB2,

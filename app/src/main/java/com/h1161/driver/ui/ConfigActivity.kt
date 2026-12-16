@@ -27,6 +27,12 @@ class ConfigActivity : AppCompatActivity() {
     private lateinit var binding: ActivityConfigBinding
     private lateinit var profileStore: ProfileStore
 
+    private val rotationOptions = listOf(
+        0 to "0° — Standard (Right-Handed, K1–K10 Left)",
+        180 to "180° — Left-Handed (K1–K10 Right)",
+        90 to "90° — Portrait (K1–K10 Top)",
+        270 to "270° — Portrait (K1–K10 Bottom)"
+    )
     private val stripModes = DeviceProfile.TouchStripMode.entries
     private val allPresets = DeviceProfile.ActionPreset.entries
     private val keyOnlyPresets = allPresets.filter {
@@ -47,6 +53,12 @@ class ConfigActivity : AppCompatActivity() {
     }
 
     private fun setupSpinners() {
+        binding.rotationSpinner.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            rotationOptions.map { it.second }
+        )
+
         binding.touchStripSpinner.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
@@ -144,6 +156,9 @@ class ConfigActivity : AppCompatActivity() {
         binding.sensitivitySeekBar.progress = pct - 25
         binding.sensitivityLabel.text = "Relative Sensitivity: $pct%"
 
+        val rotIdx = rotationOptions.indexOfFirst { it.first == profile.rotationDegrees }.coerceAtLeast(0)
+        binding.rotationSpinner.setSelection(rotIdx)
+
         binding.touchStripSpinner.setSelection(stripModes.indexOf(profile.touchStripMode).coerceAtLeast(0))
 
         val b1Idx = allPresets.indexOfFirst { it.id == profile.penB1Action }.coerceAtLeast(0)
@@ -165,6 +180,7 @@ class ConfigActivity : AppCompatActivity() {
             else -> CoordinateMapper.Mode.ABSOLUTE
         }
         val sensitivity = (25 + binding.sensitivitySeekBar.progress) / 100f
+        val rotationDegrees = rotationOptions[binding.rotationSpinner.selectedItemPosition].first
         val stripMode = stripModes[binding.touchStripSpinner.selectedItemPosition]
         val b1Action = allPresets[binding.penB1Spinner.selectedItemPosition].id
         val b2Action = allPresets[binding.penB2Spinner.selectedItemPosition].id
@@ -178,6 +194,7 @@ class ConfigActivity : AppCompatActivity() {
             name = "H1161 Custom",
             pointerMode = mode,
             pointerSensitivity = sensitivity,
+            rotationDegrees = rotationDegrees,
             touchStripMode = stripMode,
             penB1Action = b1Action,
             penB2Action = b2Action,

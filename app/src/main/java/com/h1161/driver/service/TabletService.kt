@@ -249,12 +249,20 @@ class TabletService : Service() {
                 when (val decoded = decoder.decode(buffer, n)) {
                     is ReportDecoder.DecodedReport.Pen -> {
                         val r = decoded.report
-                        val mapped = coordMapper.mapToVirtualTablet(
+                        val rotated = coordMapper.applyRotation(
                             rawX = r.x,
                             rawY = r.y,
+                            tiltX = r.tiltX,
+                            tiltY = r.tiltY,
+                            rotationDegrees = profile.rotationDegrees
+                        )
+                        val mapped = coordMapper.mapToVirtualTablet(
+                            rawX = rotated.x,
+                            rawY = rotated.y,
                             inRange = r.inRange,
                             mode = profile.pointerMode,
-                            sensitivity = profile.pointerSensitivity
+                            sensitivity = profile.pointerSensitivity,
+                            rotationDegrees = profile.rotationDegrees
                         )
 
                         val b1Preset = DeviceProfile.ActionPreset.fromId(profile.penB1Action)
@@ -276,8 +284,8 @@ class TabletService : Service() {
                             x = mapped.x,
                             y = mapped.y,
                             pressure = r.pressure.coerceIn(0, maxPressure),
-                            tiltX = r.tiltX,
-                            tiltY = r.tiltY,
+                            tiltX = rotated.tiltX,
+                            tiltY = rotated.tiltY,
                             inRange = r.inRange,
                             tipDown = r.tipDown,
                             btn1 = sendNativeB1,
