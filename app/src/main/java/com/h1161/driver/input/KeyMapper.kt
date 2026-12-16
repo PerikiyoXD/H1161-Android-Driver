@@ -20,7 +20,12 @@ class KeyMapper {
 
     fun resolvePreset(report: AuxiliaryReport, profile: DeviceProfile): DeviceProfile.ActionPreset? {
         val firstKey = resolvePressedKeys(report).firstOrNull() ?: return null
-        val actionId = profile.keyBindings["K$firstKey"] ?: return null
+        val mappedKey = if (profile.invertKeyOrder && firstKey in 1..10) {
+            11 - firstKey
+        } else {
+            firstKey
+        }
+        val actionId = profile.keyBindings["K$mappedKey"] ?: return null
         val preset = DeviceProfile.ActionPreset.fromId(actionId)
         return preset.takeIf { it.type == DeviceProfile.ActionType.KEYBOARD }
     }

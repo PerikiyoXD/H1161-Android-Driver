@@ -109,6 +109,13 @@
                 android:layout_marginTop="4dp" />
 
             <CheckBox
+                android:id="@+id/invertKeysCheckBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Invert K1–K10 order (K10 ↔ K1 for left-handed 180°)" />
+
+            <CheckBox
                 android:id="@+id/autoStartCheckBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

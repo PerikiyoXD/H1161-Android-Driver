@@ -13,6 +13,7 @@ class DeviceProfileTest {
             pointerMode = CoordinateMapper.Mode.PROPORTIONAL,
             pointerSensitivity = 1.45f,
             rotationDegrees = 180,
+            invertKeyOrder = true,
             autoStartOnUsbAttach = true,
             touchStripMode = DeviceProfile.TouchStripMode.BRUSH_SIZE,
             penB1Action = DeviceProfile.ActionPreset.UNDO.id,
@@ -30,6 +31,7 @@ class DeviceProfileTest {
         assertEquals(original.pointerMode, parsed.pointerMode)
         assertEquals(original.pointerSensitivity, parsed.pointerSensitivity, 0.001f)
         assertEquals(180, parsed.rotationDegrees)
+        assertEquals(true, parsed.invertKeyOrder)
         assertEquals(true, parsed.autoStartOnUsbAttach)
         assertEquals(original.touchStripMode, parsed.touchStripMode)
         assertEquals(original.penB1Action, parsed.penB1Action)

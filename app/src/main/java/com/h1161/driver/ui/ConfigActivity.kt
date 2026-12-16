@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import android.widget.SeekBar
@@ -40,6 +42,7 @@ class ConfigActivity : AppCompatActivity() {
     }
 
     private val keySpinners = LinkedHashMap<String, Spinner>()
+    private var suppressRotationAutoToggle = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +110,20 @@ class ConfigActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        binding.rotationSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressRotationAutoToggle) return
+                val degrees = rotationOptions[position].first
+                if (degrees == 180) {
+                    binding.invertKeysCheckBox.isChecked = true
+                } else if (degrees == 0) {
+                    binding.invertKeysCheckBox.isChecked = false
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
         binding.sensitivitySeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val pct = 25 + progress
@@ -156,9 +173,12 @@ class ConfigActivity : AppCompatActivity() {
         binding.sensitivitySeekBar.progress = pct - 25
         binding.sensitivityLabel.text = "Relative Sensitivity: $pct%"
 
+        suppressRotationAutoToggle = true
         val rotIdx = rotationOptions.indexOfFirst { it.first == profile.rotationDegrees }.coerceAtLeast(0)
-        binding.rotationSpinner.setSelection(rotIdx)
+        binding.rotationSpinner.setSelection(rotIdx, false)
+        binding.invertKeysCheckBox.isChecked = profile.invertKeyOrder
         binding.autoStartCheckBox.isChecked = profile.autoStartOnUsbAttach
+        binding.rotationSpinner.post { suppressRotationAutoToggle = false }
 
         binding.touchStripSpinner.setSelection(stripModes.indexOf(profile.touchStripMode).coerceAtLeast(0))
 
@@ -182,6 +202,7 @@ class ConfigActivity : AppCompatActivity() {
         }
         val sensitivity = (25 + binding.sensitivitySeekBar.progress) / 100f
         val rotationDegrees = rotationOptions[binding.rotationSpinner.selectedItemPosition].first
+        val invertKeys = binding.invertKeysCheckBox.isChecked
         val autoStart = binding.autoStartCheckBox.isChecked
         val stripMode = stripModes[binding.touchStripSpinner.selectedItemPosition]
         val b1Action = allPresets[binding.penB1Spinner.selectedItemPosition].id
@@ -197,6 +218,7 @@ class ConfigActivity : AppCompatActivity() {
             pointerMode = mode,
             pointerSensitivity = sensitivity,
             rotationDegrees = rotationDegrees,
+            invertKeyOrder = invertKeys,
             autoStartOnUsbAttach = autoStart,
             touchStripMode = stripMode,
             penB1Action = b1Action,

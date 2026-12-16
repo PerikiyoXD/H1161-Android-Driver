@@ -11,6 +11,7 @@ data class DeviceProfile(
     val pointerMode: CoordinateMapper.Mode = CoordinateMapper.Mode.ABSOLUTE,
     val pointerSensitivity: Float = 1.0f,
     val rotationDegrees: Int = 0,
+    val invertKeyOrder: Boolean = false,
     val autoStartOnUsbAttach: Boolean = false,
     val touchStripMode: TouchStripMode = TouchStripMode.VERTICAL_SCROLL,
     val penB1Action: String = ActionPreset.EYEDROPPER.id,
@@ -81,6 +82,7 @@ data class DeviceProfile(
         appendLine("  \"pointerMode\": \"${pointerMode.name}\",")
         appendLine("  \"pointerSensitivity\": $pointerSensitivity,")
         appendLine("  \"rotationDegrees\": $rotationDegrees,")
+        appendLine("  \"invertKeyOrder\": $invertKeyOrder,")
         appendLine("  \"autoStartOnUsbAttach\": $autoStartOnUsbAttach,")
         appendLine("  \"touchStripMode\": \"${touchStripMode.id}\",")
         appendLine("  \"penB1Action\": \"${escapeJson(penB1Action)}\",")
@@ -142,6 +144,7 @@ data class DeviceProfile(
             val sensitivity = extractFloat("pointerSensitivity", 1.0f).coerceIn(0.25f, 3.0f)
             val rawRot = extractInt("rotationDegrees", 0)
             val rotation = if (rawRot in setOf(0, 90, 180, 270)) rawRot else 0
+            val invertKeys = extractBoolean("invertKeyOrder", false)
             val autoStart = extractBoolean("autoStartOnUsbAttach", false)
             val stripMode = TouchStripMode.fromId(extractString("touchStripMode", TouchStripMode.VERTICAL_SCROLL.id))
             val penB1 = extractString("penB1Action", ActionPreset.EYEDROPPER.id)
@@ -159,6 +162,7 @@ data class DeviceProfile(
                 pointerMode = mode,
                 pointerSensitivity = sensitivity,
                 rotationDegrees = rotation,
+                invertKeyOrder = invertKeys,
                 autoStartOnUsbAttach = autoStart,
                 touchStripMode = stripMode,
                 penB1Action = penB1,
