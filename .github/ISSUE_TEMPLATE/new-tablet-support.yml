@@ -1,0 +1,37 @@
+name: Request Support for Another Huion Tablet
+description: Submit a Capture Wizard .log from a sibling Huion (0x256C) tablet to add support
+title: "[Tablet Support]: "
+labels: ["enhancement", "hardware-support"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping expand support! Because the driver dynamically reads hardware limits from Huion's `0xC8` descriptor, many sibling Huion Inspiroy tablets can be supported quickly once we have a Capture Wizard `.log`.
+  - type: input
+    id: tablet_model
+    attributes:
+      label: Huion Tablet Model
+      placeholder: "e.g. Huion Inspiroy H640P / H950P / H1060P / H610 Pro V2"
+    validations:
+      required: true
+  - type: input
+    id: android_device
+    attributes:
+      label: Android Device & OS Version
+      placeholder: "e.g. Samsung Galaxy Tab S6 Lite, Android 14"
+    validations:
+      required: true
+  - type: textarea
+    id: wizard_log
+    attributes:
+      label: Capture Wizard Log (h1161_capture_latest.log)
+      description: |
+        Open **H1161 Driver → Launch Capture Wizard (.log)**, complete Steps 1–5, and paste or attach `/sdcard/Android/data/com.h1161.driver/files/h1161_capture_latest.log` below.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What worked / what didn't?
+      placeholder: "e.g. Pen X/Y & pressure worked, K1–K8 worked, no touch strip on this model."

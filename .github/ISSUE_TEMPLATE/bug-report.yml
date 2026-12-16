@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug with the H1161 Android Driver
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Android Device & Android Version
+      placeholder: "e.g. Samsung Galaxy Tab A8 (SM-X200), Android 14"
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: Driver Version / Release Tag
+      placeholder: "e.g. v0.2.0"
+    validations:
+      required: true
+  - type: input
+    id: drawing_app
+    attributes:
+      label: Drawing / Target App
+      placeholder: "e.g. Clip Studio Paint, Krita, ibisPaint, Samsung Notes"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: "1. Start Shizuku\n2. Plug in H1161\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Driver Status / Capture Log (optional)
+      description: Paste any status message shown in MainActivity or your Capture Wizard .log.

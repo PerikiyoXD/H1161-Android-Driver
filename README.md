@@ -14,10 +14,11 @@ By switching the H1161 out of its restricted Android phone mode into full-surfac
   - ±60° X/Y tilt
   - Native Android stylus hover cursor
   - Clean pen out-of-range detection (`08 00`)
-- **Three Pointer Mapping Modes:**
+- **Three Pointer Mapping Modes & Rotation:**
   - **Absolute:** Maps the full tablet surface directly to the screen.
   - **Proportional:** Preserves aspect ratio so circles never stretch.
   - **Relative:** Trackpad-style movement with configurable sensitivity (`25%–300%`).
+  - **Orientation / Handedness (`0° / 90° / 180° / 270°`):** Supports standard right-handed (`0°`), left-handed (`180°`, K1–K10 on the right), and portrait (`90°` / `270°`) drawing with rotated tilt axes.
 - **Programmable Controls & Live Persistence:**
   - **K1–K10 Express Keys:** Map each physical key to drawing/productivity keyboard shortcuts (`Ctrl+Z`, `Ctrl+Shift+Z`, `B`, `E`, `[`, `]`, `Space`, `Ctrl+=`, `Ctrl+-`, `Alt`, etc.).
   - **Pen Side Buttons (B1 & B2):** Map to keyboard shortcuts (defaults: `Alt` Eyedropper & `Space` Pan for immediate Clip Studio Paint compatibility) or native `BTN_STYLUS` / `BTN_STYLUS2`.
@@ -127,6 +128,33 @@ To publish signed release APKs automatically from CI, add these four repository 
 - `SIGNING_KEY_PASSWORD`
 
 If those secrets are not configured, CI still succeeds and attaches both the installable debug APK and the unsigned release APK.
+
+---
+
+## Problems Solved & FAQ
+
+### Why is my Huion H1161 drawing area cropped to a narrow strip on Android?
+By default, when connected to Android over USB OTG, Huion tablets boot into a restricted **phone mode** that maps only a narrow vertical slice of the tablet surface and disables K1–K10 and the touch strip. This driver sends Huion's `0xC8` descriptor initialization to switch the tablet into **full-surface PC/raw mode** (`55880 × 34925`), then translates raw HID packets into native Android stylus/wheel/keyboard input via `/dev/uhid`.
+
+### Does this require root or unlocking the bootloader?
+**No.** It runs on stock, non-rooted Android (Knox untouched) using [Shizuku](https://github.com/RikkaApps/Shizuku) started via Android's built-in **Wireless Debugging** (`uid=2000 shell`, which has `uhid` group access to `/dev/uhid`).
+
+### Pen side buttons (B1/B2) don't do anything in Clip Studio Paint?
+Open **Configure Keys, Pen & Mapping** and map **Pen B1** and **Pen B2** to keyboard shortcuts (defaults: `Alt` Eyedropper and `Space` Pan) rather than raw `BTN_STYLUS`, which works immediately in Clip Studio Paint, Krita, and other Android drawing apps.
+
+### Driver stops working after a few minutes on Samsung One UI?
+Disable background sleep for both apps: **Settings → Apps → Shizuku / H1161 Driver → Battery → Unrestricted**. The driver also includes a `/dev/uhid` kernel event-drain thread and automatic bounded Shizuku rebind to recover from transient disconnects.
+
+### Will this work with other Huion Inspiroy tablets (H640P, H950P, H1060P, H610 Pro V2)?
+Because hardware dimensions (`maxX`, `maxY`, `maxPressure`) are read dynamically from the `0xC8` descriptor, sibling `VID 0x256C` Huion tablets may work out of the box. If yours needs a tweak, run **Launch Capture Wizard (.log)** and open a [New Tablet Support issue](../../issues/new?template=new-tablet-support.yml) with `h1161_capture_latest.log`.
+
+---
+
+## Tested Hardware
+
+| Drawing Tablet | Firmware / USB ID | Android Device | OS | Status |
+|---|---|---|---|---|
+| **Huion Inspiroy H1161** | `HUION_T191_211207` (`256C:0064`) | Samsung Galaxy Tab A8 (`SM-X200`) | Android 14 (non-rooted) | Verified (full surface, 8192 pressure, tilt, K1–K10, B1/B2, touch strip in Clip Studio Paint) |
 
 ---
 
