@@ -147,6 +147,7 @@ class MainActivity : AppCompatActivity() {
             onAttached = { device ->
                 activeDevice = device ?: discovery.findPreferredDevice()
                 scanDevices("USB attached: ${device?.deviceName ?: "unknown"}")
+                maybeAutoStartDriver(activeDevice)
             },
             onDetached = { device ->
                 if (device != null && activeDevice?.deviceName == device.deviceName) {
@@ -161,6 +162,9 @@ class MainActivity : AppCompatActivity() {
             }
             val resultLabel = if (granted) "Permission GRANTED" else "Permission DENIED"
             scanDevices("$resultLabel (${device?.deviceName ?: "unknown"})")
+            if (granted) {
+                maybeAutoStartDriver(activeDevice)
+            }
         }
         updateDriverControls()
     }
@@ -227,8 +231,30 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleIntentDevice(intent: Intent?) {
         if (intent?.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) {
-            DeviceDiscovery.extractUsbDevice(intent)?.let { activeDevice = it }
+            DeviceDiscovery.extractUsbDevice(intent)?.let { dev ->
+                activeDevice = dev
+                maybeAutoStartDriver(dev)
+            }
         }
+    }
+
+    private fun maybeAutoStartDriver(device: UsbDevice?) {
+        if (device == null || device.vendorId != DeviceDiscovery.HUION_VENDOR_ID) return
+        if (!ProfileStore.activeProfile.value.autoStartOnUsbAttach) return
+        if (TabletService.driverState.value.running) return
+
+        if (!discovery.hasPermission(device)) {
+            discovery.requestPermission(device)
+            return
+        }
+        if (!shizukuBackend.hasShizukuPermission()) return
+
+        val startIntent = Intent(this, TabletService::class.java).apply {
+            action = TabletService.ACTION_START
+            putExtra(TabletService.EXTRA_DEVICE_NAME, device.deviceName)
+        }
+        ContextCompat.startForegroundService(this, startIntent)
+        Toast.makeText(this, "Auto-starting H1161 driver...", Toast.LENGTH_SHORT).show()
     }
 
     private fun scanDevices(reason: String) {

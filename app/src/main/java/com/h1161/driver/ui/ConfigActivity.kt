@@ -158,6 +158,7 @@ class ConfigActivity : AppCompatActivity() {
 
         val rotIdx = rotationOptions.indexOfFirst { it.first == profile.rotationDegrees }.coerceAtLeast(0)
         binding.rotationSpinner.setSelection(rotIdx)
+        binding.autoStartCheckBox.isChecked = profile.autoStartOnUsbAttach
 
         binding.touchStripSpinner.setSelection(stripModes.indexOf(profile.touchStripMode).coerceAtLeast(0))
 
@@ -181,6 +182,7 @@ class ConfigActivity : AppCompatActivity() {
         }
         val sensitivity = (25 + binding.sensitivitySeekBar.progress) / 100f
         val rotationDegrees = rotationOptions[binding.rotationSpinner.selectedItemPosition].first
+        val autoStart = binding.autoStartCheckBox.isChecked
         val stripMode = stripModes[binding.touchStripSpinner.selectedItemPosition]
         val b1Action = allPresets[binding.penB1Spinner.selectedItemPosition].id
         val b2Action = allPresets[binding.penB2Spinner.selectedItemPosition].id
@@ -195,6 +197,7 @@ class ConfigActivity : AppCompatActivity() {
             pointerMode = mode,
             pointerSensitivity = sensitivity,
             rotationDegrees = rotationDegrees,
+            autoStartOnUsbAttach = autoStart,
             touchStripMode = stripMode,
             penB1Action = b1Action,
             penB2Action = b2Action,

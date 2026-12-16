@@ -108,6 +108,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" />
 
+            <CheckBox
+                android:id="@+id/autoStartCheckBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Auto-start driver when H1161 is attached via USB" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
