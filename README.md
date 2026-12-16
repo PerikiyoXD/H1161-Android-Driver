@@ -1,8 +1,12 @@
+
 # H1161 Android Driver
 
 An open-source, Android-native USB HID driver for the **Huion Inspiroy H1161** graphics tablet (`VID 0x256C`, `PID 0x0064`, firmware `HUION_T191`), built in pure Kotlin with **no root required** and **no PC required**.
 
 By switching the H1161 out of its restricted Android phone mode into full-surface PC/raw HID mode and injecting native kernel input via **Shizuku + `/dev/uhid`**, this driver unlocks the entire drawing surface, full pressure sensitivity, tilt, hover cursor, programmable K1–K10 express keys, programmable pen side buttons (B1/B2), and the touch strip directly inside Android drawing apps such as **Clip Studio Paint**, **Krita**, **ibisPaint**, and **Samsung Notes**.
+
+
+https://github.com/user-attachments/assets/c2b82e2e-a630-4a08-9a5f-3699a5a7ec63
 
 ---
 
