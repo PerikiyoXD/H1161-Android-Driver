@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">H1161 Driver</string>
+    <string name="title_diagnostics">USB &amp; HID Diagnostics</string>
+    <string name="title_capture_wizard">H1161 Capture Wizard</string>
+    <string name="title_config">H1161 Configuration</string>
+    <string name="btn_open_config">Configure Keys, Pen &amp; Mapping</string>
+    <string name="btn_launch_wizard">Launch Capture Wizard (.log)</string>
+    <string name="btn_scan_usb">Scan USB Devices</string>
+    <string name="btn_grant_permission">Grant USB Permission</string>
+    <string name="btn_grant_shizuku">Grant Shizuku</string>
+    <string name="btn_start_driver">Start H1161 Driver (/dev/uhid)</string>
+    <string name="btn_stop_driver">Stop H1161 Driver</string>
+    <string name="btn_inspect_descriptors">Inspect Full Descriptors</string>
+    <string name="btn_copy_log">Copy Log</string>
+    <string name="btn_open_diagnostics">Open Diagnostics</string>
+    <string name="btn_init_raw_mode">Init Raw Mode (Stage 02)</string>
+    <string name="btn_release_native">Release for Native Test (Stage 03)</string>
+    <string name="btn_start_monitor">Start Packet Monitor</string>
+    <string name="btn_stop_monitor">Stop Monitor</string>
+    <string name="btn_pause_monitor">Pause</string>
+    <string name="btn_resume_monitor">Resume</string>
+    <string name="btn_clear_monitor">Clear</string>
+    <string name="btn_reset_bounds">Reset Bounds</string>
+    <string name="status_idle">No H1161 tablet detected.</string>
+</resources>

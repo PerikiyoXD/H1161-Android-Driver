@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Huion Vendor ID: 0x256C (9580 decimal). Product ID left open for H1161 variants. -->
+    <usb-device vendor-id="9580" />
+</resources>
