@@ -6,6 +6,9 @@
 /build
 /captures
 /tools/
+/keystore/
+*.jks
+*.keystore
 .externalNativeBuild
 .cxx
 local.properties
