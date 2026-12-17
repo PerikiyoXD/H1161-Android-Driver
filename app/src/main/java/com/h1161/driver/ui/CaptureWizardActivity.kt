@@ -98,6 +98,7 @@ class CaptureWizardActivity : AppCompatActivity() {
 
         discovery = DeviceDiscovery(this)
         transport = UsbTransport(discovery.usbManager)
+        binding.wizardToolbar.setNavigationOnClickListener { finish() }
 
         val deviceName = intent.getStringExtra(DiagnosticsActivity.EXTRA_DEVICE_NAME)
         targetDevice = discovery.findDeviceByName(deviceName) ?: discovery.findPreferredDevice()

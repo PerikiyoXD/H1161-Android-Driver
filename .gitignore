@@ -6,9 +6,14 @@
 /build
 /captures
 /tools/
+/social/
 /keystore/
 *.jks
 *.keystore
+*.mp4
+*.mov
+*.mkv
+*.webm
 .externalNativeBuild
 .cxx
 local.properties

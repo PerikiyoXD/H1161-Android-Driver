@@ -14,6 +14,8 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import com.h1161.driver.R
 import com.h1161.driver.config.DeviceProfile
 import com.h1161.driver.config.ProfileStore
 import com.h1161.driver.databinding.ActivityConfigBinding
@@ -50,6 +52,7 @@ class ConfigActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         profileStore = ProfileStore(this)
+        binding.configToolbar.setNavigationOnClickListener { finish() }
         setupSpinners()
         setupListeners()
         applyProfileToUi(profileStore.load())
@@ -82,20 +85,30 @@ class ConfigActivity : AppCompatActivity() {
 
         binding.keysContainer.removeAllViews()
         keySpinners.clear()
+        val density = resources.displayMetrics.density
+        val padH = (10 * density).toInt()
+        val rowPadV = (5 * density).toInt()
+        val spinnerHeight = (42 * density).toInt()
+        val labelWidth = (56 * density).toInt()
+        val secondaryColor = ContextCompat.getColor(this, R.color.text_secondary)
+
         for (i in 1..10) {
             val keyName = "K$i"
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, 6, 0, 6)
+                setPadding(0, rowPadV, 0, rowPadV)
             }
             val label = TextView(this).apply {
                 text = keyName
-                width = (72 * resources.displayMetrics.density).toInt()
+                width = labelWidth
+                setTextColor(secondaryColor)
                 setTypeface(null, android.graphics.Typeface.BOLD)
             }
             val spinner = Spinner(this).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                layoutParams = LinearLayout.LayoutParams(0, spinnerHeight, 1f)
+                setBackgroundResource(R.drawable.bg_recessed_log)
+                setPadding(padH, 0, padH, 0)
                 adapter = ArrayAdapter(
                     this@ConfigActivity,
                     android.R.layout.simple_spinner_dropdown_item,
@@ -122,6 +135,12 @@ class ConfigActivity : AppCompatActivity() {
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        binding.pointerModeGroup.setOnCheckedChangeListener { _, checkedId ->
+            val isRelative = checkedId == binding.modeRelativeRadio.id
+            binding.sensitivitySeekBar.isEnabled = isRelative
+            binding.sensitivityLabel.alpha = if (isRelative) 1.0f else 0.5f
         }
 
         binding.sensitivitySeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -172,6 +191,9 @@ class ConfigActivity : AppCompatActivity() {
         val pct = (profile.pointerSensitivity * 100).toInt().coerceIn(25, 300)
         binding.sensitivitySeekBar.progress = pct - 25
         binding.sensitivityLabel.text = "Relative Sensitivity: $pct%"
+        val isRelative = profile.pointerMode == CoordinateMapper.Mode.RELATIVE
+        binding.sensitivitySeekBar.isEnabled = isRelative
+        binding.sensitivityLabel.alpha = if (isRelative) 1.0f else 0.5f
 
         suppressRotationAutoToggle = true
         val rotIdx = rotationOptions.indexOfFirst { it.first == profile.rotationDegrees }.coerceAtLeast(0)

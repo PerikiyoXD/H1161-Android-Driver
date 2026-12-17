@@ -63,6 +63,7 @@ class DiagnosticsActivity : AppCompatActivity() {
 
         discovery = DeviceDiscovery(this)
         transport = UsbTransport(discovery.usbManager)
+        binding.diagnosticsToolbar.setNavigationOnClickListener { finish() }
 
         val deviceName = intent.getStringExtra(EXTRA_DEVICE_NAME)
         targetDevice = discovery.findDeviceByName(deviceName) ?: discovery.findPreferredDevice()

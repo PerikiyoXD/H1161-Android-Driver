@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.h1161.driver.R
 import com.h1161.driver.backend.ShizukuUhidBackend
+import com.h1161.driver.config.DeviceProfile
 import com.h1161.driver.config.ProfileStore
 import com.h1161.driver.databinding.ActivityMainBinding
 import com.h1161.driver.service.TabletService
@@ -128,6 +129,11 @@ class MainActivity : AppCompatActivity() {
                 updateDriverControls()
             }
         }
+        uiScope.launch {
+            ProfileStore.activeProfile.collectLatest { profile ->
+                updateProfileSummary(profile)
+            }
+        }
 
         handleIntentDevice(intent)
         scanDevices("Startup")
@@ -184,19 +190,57 @@ class MainActivity : AppCompatActivity() {
         scanDevices("USB intent received")
     }
 
+    private fun updateProfileSummary(profile: DeviceProfile) {
+        val b1 = DeviceProfile.ActionPreset.fromId(profile.penB1Action).label
+        val b2 = DeviceProfile.ActionPreset.fromId(profile.penB2Action).label
+        val rotSuffix = if (profile.invertKeyOrder) " (K10↔K1)" else ""
+        val autoLabel = if (profile.autoStartOnUsbAttach) "On" else "Off"
+        binding.profileSummaryText.text =
+            "Mode: ${profile.pointerMode.name.lowercase().replaceFirstChar { it.uppercase() }} · " +
+                "Rotation: ${profile.rotationDegrees}°$rotSuffix · Auto-start: $autoLabel\n" +
+                "Strip: ${profile.touchStripMode.label} · B1: $b1 · B2: $b2"
+    }
+
     private fun updateDriverControls() {
         val shizukuRunning = shizukuBackend.isShizukuRunning()
         val shizukuPermitted = shizukuBackend.hasShizukuPermission()
         val driverState = TabletService.driverState.value
+        val usbAttached = activeDevice != null
         val usbPermitted = activeDevice != null && discovery.hasPermission(activeDevice!!)
 
-        val shizukuLabel = when {
-            shizukuPermitted -> "Permitted"
-            shizukuRunning -> "Running (permission needed)"
-            else -> "Not running"
+        binding.usbBadgeText.text = when {
+            usbPermitted -> "● USB Ready"
+            usbAttached -> "● USB Permission Needed"
+            else -> "○ USB Waiting"
         }
+        binding.usbBadgeText.setTextColor(
+            ContextCompat.getColor(
+                this,
+                when {
+                    usbPermitted -> R.color.status_ok
+                    usbAttached -> R.color.status_warn
+                    else -> R.color.status_idle
+                }
+            )
+        )
 
-        binding.driverStatusText.text = "Shizuku: $shizukuLabel | Driver: ${driverState.statusMessage}"
+        binding.shizukuBadgeText.text = when {
+            shizukuPermitted -> "● Shizuku Ready"
+            shizukuRunning -> "● Shizuku Permission Needed"
+            else -> "○ Shizuku Stopped"
+        }
+        binding.shizukuBadgeText.setTextColor(
+            ContextCompat.getColor(
+                this,
+                when {
+                    shizukuPermitted -> R.color.status_ok
+                    shizukuRunning -> R.color.status_warn
+                    else -> R.color.status_idle
+                }
+            )
+        )
+
+        binding.driverStatusText.text = driverState.statusMessage
         binding.shizukuPermissionButton.isEnabled = shizukuRunning && !shizukuPermitted
         binding.driverToggleButton.isEnabled = driverState.running || (usbPermitted && shizukuPermitted)
         binding.driverToggleButton.setText(
@@ -268,8 +312,8 @@ class MainActivity : AppCompatActivity() {
         val permitted = selected != null && discovery.hasPermission(selected)
         binding.permissionButton.isEnabled = selected != null && !permitted
         binding.inspectButton.isEnabled = permitted
-        binding.wizardButton.isEnabled = permitted
-        binding.diagnosticsButton.isEnabled = permitted || selected != null
+        binding.wizardButton.isEnabled = true
+        binding.diagnosticsButton.isEnabled = true
 
         binding.statusText.text = when {
             huion.isNotEmpty() -> {

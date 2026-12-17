@@ -1,4 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.H1161Driver" parent="Theme.Material3.DayNight">
+    <style name="Theme.H1161Driver" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent_primary</item>
+        <item name="colorOnPrimary">@color/accent_primary_on</item>
+        <item name="colorSecondaryContainer">@color/accent_tonal_bg</item>
+        <item name="colorOnSecondaryContainer">@color/accent_tonal_text</item>
+        <item name="android:windowBackground">@color/surface_bg</item>
+        <item name="android:statusBarColor">@color/surface_bg</item>
+        <item name="android:navigationBarColor">@color/surface_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
